@@ -150,6 +150,32 @@ export async function checkImeDelivery(entry: TermEntry, check: Check): Promise<
     }),
   );
 
+  /*
+   * Over RustDesk into the macOS app (measured 0.6.13, typing 어떻게): the text
+   * lands before the keydown it belongs to, while Shift is already down for ㄸ.
+   * xterm waits for a keypress that never comes; the ㄸ was lost, and the DEL
+   * of the 떠 that replaced it then took the 어 instead.
+   */
+  report(
+    "text that lands before its own keydown, with Shift down, goes out once",
+    await sentDuring(() => {
+      key("keydown", { keyCode: 16 });
+      input("insertText", "ㄸ");
+      imeKeyDown();
+    }),
+    "ㄸ",
+  );
+
+  // The same remote order with no key down at all: xterm sends it itself.
+  report(
+    "text that lands before any keydown goes out once",
+    await sentDuring(() => {
+      keyUp();
+      input("insertText", SYLLABLE);
+      imeKeyDown();
+    }),
+  );
+
   // Two commits under one held key: both are this guard's to deliver.
   report(
     "two commits under one key both go out",

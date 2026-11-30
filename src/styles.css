@@ -672,6 +672,17 @@ button:disabled {
   background-color: var(--terminal-bg);
 }
 
+/*
+ * xterm 6 의 스크롤바는 마우스를 올려야만 잠깐 보이고 0.8초 뒤 사라진다. 지난 대화를
+ * 거슬러 올라갈 때 위에 얼마나 더 있는지 알 수 없었고, 원격 데스크톱에서는 아예 안 보였다.
+ * 스크롤백이 있을 때(`scrollbar.ts` 가 붙이는 클래스)만 늘 보이게 한다.
+ */
+.terminal-host.has-scrollback .xterm-scrollable-element > .scrollbar.vertical {
+  opacity: 1;
+  pointer-events: auto;
+  background: rgba(255, 255, 255, 0.04);
+}
+
 .empty-hint {
   display: flex;
   align-items: center;

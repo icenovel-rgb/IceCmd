@@ -1,4 +1,23 @@
-# 다음 세션에서 할 일 (2026-11-22 갱신)
+# 다음 세션에서 할 일 (2026-11-30 갱신)
+
+**0.6.14 — 스크롤바가 늘 보인다, 원격(RustDesk)에서 한글이 사라지던 것.** 2026-11-30, 윈도우 PC
+(`C:\Users\iceno\dev\IceCmd`, D: 가 없는 기계)에서 냈다.
+- **스크롤바.** xterm 6 의 스크롤바는 마우스를 올려야 잠깐 보이고 0.8초 뒤 사라진다(VS Code 식, 가시성 "auto" 고정).
+  `terminal/scrollbar.ts` 가 일반 버퍼에 스크롤백이 있을 때 `.terminal-host` 에 `has-scrollback` 을 붙이고,
+  `styles.css` 가 그 아래에서만 페이드를 덮는다. 대체 화면(전체화면 TUI)에서는 안 보인다 — 움직일 게 없다.
+- **원격 한글.** 대표가 이 PC → RustDesk → **맥미니의 IceCmd** 로 `어떻게` 를 치면 `떻게` 가 됐다. 맥미니 Safari 에
+  진짜 xterm + `ime.ts` 를 띄운 시험 페이지로 실측했다: 원격 입력은 **글자(input)가 자기 keydown 보다 먼저** 온다.
+  ㄸ 는 Shift 가 눌린 채 도착해 xterm 은 keypress 를 기다리고, 옛 가드(직전 keydown 이 229 인가)는 넘겨서 **아무도 안 보냈다**.
+  이어진 `ㄸ→떠` 교체의 DEL 이 셸의 `어` 를 지웠다. 가드는 이제 순서를 짐작하지 않고 **마지막 keydown/input 이후
+  실제로 나간 것(onData)** 을 보고, 안 나갔을 때만 보낸다. 고친 뒤 같은 원격 입력이 `어떻게 하지` 로 들어왔다.
+- **검증.** `tsc` 통과, 윈도우 하네스 223/223 PASS(새 검사: 원격 순서 2개, 스크롤바 5개). 하네스 경로는
+  `VITE_ICECMD_PATH_PLAIN`/`_SPACES` 로 임시 폴더를 줬다(PLAIN 에 `package.json` 이 있어야 끌기 검사가 돈다).
+  이 PC 는 포트 1420 이 Hyper-V 예약 범위(1341–1440)라 `tauri dev --config` 로 devUrl 을 5179 로 바꿔 돌렸다.
+- **못 한 것.** 맥 앱(WKWebView) 자체에서의 확인 — 맥미니에 Rust 가 없다. Safari 는 같은 WebKit 이라 대리로 썼다.
+  윈도우 IceCmd 를 RustDesk 로 원격 조작하는 경우는 실측하지 않았다(같은 가드를 지나지만 미확인).
+  맥 dmg 는 언제나처럼 맥에서 `scripts/mac-release.sh` 로 따로 만들어야 한다.
+
+## 0.6.13 때 기록
 
 **0.6.13 배포 상태 (2026-11-22 15시 실측).** ⚠ 앞선 세션은 코드만 고치고 「다 됐다」고 했다 — 커밋·태그·릴리스가
 하나도 없었다. **완료 선언 전에 `gh release view vX` 와 `releases/latest` API 로 확인할 것.**

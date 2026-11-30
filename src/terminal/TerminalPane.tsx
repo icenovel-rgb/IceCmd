@@ -8,6 +8,7 @@ import { dropTextFor } from "./dropText";
 import { typedForPty } from "./halfWidth";
 import { guardImeInput } from "./ime";
 import { copyOnSelect } from "./copyOnSelect";
+import { showScrollbarWhenScrollable } from "./scrollbar";
 import { createSession, killSession, writeSession } from "./ipc";
 import { isAdminKind } from "./elevation";
 import { listen } from "@tauri-apps/api/event";
@@ -80,6 +81,7 @@ export default function TerminalPane({ paneId, cwd, kind, initialFontSize, onEle
     // Needs the textarea that open() creates, and must be in place before any typing.
     guardImeInput(entry.term);
     const stopCopyOnSelect = copyOnSelect(entry.term, host);
+    const stopScrollbar = showScrollbarWhenScrollable(entry.term, host);
     attachWebgl(entry);
     if (isMeasurable(entry)) {
       entry.fit.fit();
@@ -169,6 +171,7 @@ export default function TerminalPane({ paneId, cwd, kind, initialFontSize, onEle
       void stopExitWatch?.then((unlisten) => unlisten());
       stopImeWatch?.();
       stopCopyOnSelect();
+      stopScrollbar();
       observer.disconnect();
       if (resizeTimer !== null) window.clearTimeout(resizeTimer);
       host.removeEventListener("paste", markPaste, true);

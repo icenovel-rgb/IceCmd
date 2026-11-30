@@ -24,6 +24,18 @@
  * so such text went nowhere — a keystroke silently swallowed. That case is
  * delivered here instead, and only when neither a keypress nor xterm will.
  *
+ * Until 0.6.13 "neither a keypress nor xterm will" was guessed from the order
+ * of key events, which a remote desktop does not keep. Over RustDesk into the
+ * macOS app the text lands *before* its keydown (measured typing 어떻게):
+ *
+ *   keydown Shift                      xterm now waits for a keypress
+ *   input insertText "ㄸ"              neither xterm nor the old guess sent it
+ *   keydown 229 "ㄸ"
+ *   input insertReplacementText "떠"   DEL + "떠" — the DEL took the 어
+ *
+ * So the guard no longer guesses: it watches what actually went out since the
+ * last keydown or input, and sends the text only if nothing did.
+ *
  * The macOS Korean IME in WKWebView does not compose at all (measured 0.6.7,
  * typing 안녕하세요):
  *
@@ -63,24 +75,22 @@ export function guardImeInput(term: Terminal): void {
   const area = term.textarea;
   if (!area) throw new Error("guardImeInput needs a terminal that has been opened");
 
-  // Mirrors xterm's own flag of the same meaning, which is set and cleared just
-  // before this handler is consulted on every keydown and keyup.
-  let keyHeld = false;
-  // An IME keydown whose text has not yet gone out through a keypress.
-  let imeKeyOpen = false;
   let inComposition = false;
   // Compositions that have ended but whose text xterm has not sent yet.
   let compositionsSending = 0;
+  // Everything xterm (or this guard) sent since the last keydown or input event.
+  // All of xterm's synchronous routes for a keystroke's text — its keydown, its
+  // keypress, its own input handler — run before the input listener below, so
+  // by then this says whether the text has gone out.
+  let sentSinceMark = "";
+  term.onData((data) => {
+    sentSinceMark += data;
+  });
 
   term.attachCustomKeyEventHandler((event) => {
-    if (event.type === "keyup") keyHeld = false;
-    // xterm sends a keypress itself; an input event behind it is the same text.
-    if (event.type === "keypress") imeKeyOpen = false;
     if (event.type !== "keydown") return true;
-
-    keyHeld = true;
-    imeKeyOpen = event.keyCode === IME_KEY_CODE;
-    if (!imeKeyOpen) return true;
+    sentSinceMark = "";
+    if (event.keyCode !== IME_KEY_CODE) return true;
 
     // Ending the keydown here also skips the scroll xterm would have done, and
     // typing is exactly when the user wants to be looking at the prompt.
@@ -106,12 +116,17 @@ export function guardImeInput(term: Terminal): void {
   });
   area.addEventListener("input", (event) => {
     if (!(event instanceof InputEvent) || event.inputType !== "insertText" || !event.data) return;
-    if (!imeKeyOpen || inComposition || compositionsSending > 0) return;
-    // xterm delivers the event itself once no key is down, or when it is not composed.
-    if (!keyHeld || !event.composed) return;
-    // Left open: an IME that commits twice under one key sends both, and nothing
-    // else can deliver either while the key is down.
+    const alreadySent = sentSinceMark.endsWith(event.data);
+    sentSinceMark = "";
+    // Text inside a composition, or right behind one, rides with xterm's send.
+    if (inComposition || compositionsSending > 0) return;
+    if (alreadySent) return;
+    // Nothing else delivered it. Over a remote desktop the text can land before
+    // the keydown it belongs to, with Shift already down; xterm then waits for a
+    // keypress that never comes. An IME that commits twice under one key also
+    // comes through here, once per commit.
     term.input(event.data);
+    sentSinceMark = "";
   });
 
   // The textarea as it stood before a replacement, read again once it has landed.
@@ -127,5 +142,6 @@ export function guardImeInput(term: Terminal): void {
     // Rewriting a syllable as itself, which this IME does on every keystroke, sends nothing.
     const edit = replacementEdit(before, area.value);
     if (edit) term.input(edit);
+    sentSinceMark = "";
   });
 }
