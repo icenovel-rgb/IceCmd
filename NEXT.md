@@ -17,6 +17,16 @@
   윈도우 IceCmd 를 RustDesk 로 원격 조작하는 경우는 실측하지 않았다(같은 가드를 지나지만 미확인).
   맥 dmg 는 언제나처럼 맥에서 `scripts/mac-release.sh` 로 따로 만들어야 한다.
 
+**0.6.14 맥 dmg·릴리스 노트·사이트 카드 (2026-11-30 15시, 맥에서).**
+- ✅ `scripts/mac-release.sh` → `IceCmd_0.6.14_universal.dmg` · `IceCmd-universal.dmg` 5,897,882B 를 v0.6.14 에 올렸다.
+  앱·dmg 모두 `Notarized Developer ID`, x86_64+arm64. 첫 빌드는 `The timestamp service is not available` 로
+  죽었다 — 네트워크가 잠깐 끊긴 것이고 다시 돌리니 됐다.
+- ✅ 릴리스 노트를 `gh release edit --notes-file` 로 채웠다(윈도우 세션은 Full Changelog 한 줄만 남겼다).
+- ✅ 사이트 카드: `home.py site-deploy` 로 `latest.json` win·mac 모두 0.6.14, 서버 백업 `_trash/2026-11-30/`.
+- ⚠ **윈도우에서 할 것: MYBOX 원본(`D:\…\web\public\download\icecmd\latest.json`)이 아직 0.6.13 이다.**
+  `python scripts/make-latest-json.py --write` 로 맞춰 둘 것 — 안 하면 다음 `deploy.py push` 가 카드를 0.6.13 으로 되돌린다.
+- 못 한 것: 새 맥 앱을 띄워 스크롤바·원격 한글을 눈으로 확인하지 않았다. 맥 하네스도 돌리지 않았다.
+
 ## 0.6.13 때 기록
 
 **0.6.13 배포 상태 (2026-11-22 15시 실측).** ⚠ 앞선 세션은 코드만 고치고 「다 됐다」고 했다 — 커밋·태그·릴리스가
