@@ -15,6 +15,15 @@
   SPACES 에 `README.md` 가 있어야 한다(없으면 폴더 트리·끌기·reveal 검사 4개가 실패한다 — 첫 실행에서 겪음).
 - **못 한 것.** 실제 claude fullscreen 에서 손으로 끌어 보는 것은 대표 확인이 필요하다(하네스는 대체 화면+SGR 을 흉내 냄).
   맥 dmg 는 맥에서 `scripts/mac-release.sh`.
+- **배포 상태 (2026-12-01 13시, 윈도우).** ✅ 커밋 `59c82df`+머지 `9d60fc8`(맥이 올린 0.6.14 문서 커밋과 합침 —
+  태그가 먼저 올라가 rebase 대신 merge), 태그 `v0.6.15` push. CI 윈도우 잡 성공(run 46572333685), 맥 잡은 늘 그렇듯 실패.
+  ✅ 릴리스 v0.6.15 공개, `IceCmd-Setup-x64.exe` 2,372,632B, 노트 교체, `releases/latest` = v0.6.15.
+  ⏳ **맥 dmg 와 사이트 카드는 아직** — `make-latest-json.py` 는 dmg 가 없으면 멈추므로 카드는 0.6.14(win·mac)로 둔다.
+  맥에서 `mac-release.sh` → dmg 업로드 → 카드 갱신.
+  ✅ MYBOX 원본 `latest.json` 을 서버와 같은 0.6.14 로 맞췄다(0.6.14 맥 세션이 남긴 할 일).
+  ✅ 보관: `N:\개인\Synchro\2. Works\Personal\IceCmd` 에 0.6.14·0.6.15 설치 파일, 소스 미러, `IceCmd.bundle`.
+  ⚠ 그 드라이브는 **점으로 시작하는 이름을 거부한다** — `archive-to-mybox.py` 의 소스 미러가 `.env.mac.example` 에서
+  죽고 `.git` 미러도 불가. 히스토리는 `git bundle create --all` 로 `IceCmd.bundle` 에 담았다(그 폴더 README 참고).
 
 ## 0.6.14 때 기록
 
