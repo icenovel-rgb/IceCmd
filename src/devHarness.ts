@@ -39,7 +39,7 @@ import { RELEASES_PAGE, checkForUpdate, currentVersion, isNewer } from "./update
 import { fileManagerName, isMac, isWindows, pathSep } from "./platform";
 import { shellName } from "./shell";
 import { checkImeDelivery } from "./devHarnessIme";
-import { checkScrollbarShown } from "./devHarnessScroll";
+import { checkAltScreenRail, checkScrollbarShown } from "./devHarnessScroll";
 import { checkTypedAndSpoken } from "./devHarnessDictation";
 import {
   checkCopyOnSelect,
@@ -1568,6 +1568,22 @@ export async function runHarness(mode = "1"): Promise<void> {
     if (trackedPane && trackedEntry) {
       await checkCopyUnderMouseTracking(trackedEntry, check, MARK);
       useWorkspace.getState().closePane(trackedPane);
+      await sleep(1200);
+    }
+  }
+
+  // --- a full-screen program gets a scroll rail in place of the scrollbar it has no use for ---
+  // On a pane of its own, closed after: the notches are typed at the shell under it.
+  {
+    const before = panesOf(idPlain);
+    useWorkspace.getState().openCli(idPlain, "shell");
+    await sleep(2600);
+    const railPane = panesOf(idPlain).find((id) => !before.includes(id));
+    const railEntry = railPane ? getEntry(railPane) : undefined;
+    check("a pane opens for the full-screen rail", Boolean(railEntry));
+    if (railPane && railEntry) {
+      await checkAltScreenRail(railEntry, check);
+      useWorkspace.getState().closePane(railPane);
       await sleep(1200);
     }
   }

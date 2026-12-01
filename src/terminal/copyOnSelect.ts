@@ -33,7 +33,10 @@ export function copyOnSelect(term: Terminal, host: HTMLElement): () => void {
 
   // Capture phase: xterm stops the event when it forces a selection past a TUI.
   const onDown = (event: MouseEvent) => {
-    if (event.button === 0) selecting = xtermSelects(term, event);
+    if (event.button !== 0) return;
+    // The full-screen scroll rail (altScroll.ts) is not text; a press there selects nothing.
+    const onRail = event.target instanceof Element && event.target.closest(".alt-scroll-rail") !== null;
+    selecting = !onRail && xtermSelects(term, event);
   };
 
   // On the window: a drag may end anywhere, and xterm follows it on the document,

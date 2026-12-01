@@ -683,6 +683,64 @@ button:disabled {
   background: rgba(255, 255, 255, 0.04);
 }
 
+/*
+ * 전체화면 프로그램(claude `"tui": "fullscreen"`, codex, vim)은 대체 화면에 그린다. 거기엔
+ * 터미널 쪽 기록이 없어 위의 스크롤바가 설 자리가 없다. 같은 자리(xterm 이 스크롤바 몫으로
+ * 비워 두는 오른쪽 14px)에 레일을 세우고, 누르거나 끌면 휠 신호를 프로그램에 보낸다
+ * (`terminal/altScroll.ts`). 프로그램이 자기 위치를 알려 주지 않으니 위치 막대는 없다.
+ */
+.terminal-host {
+  position: relative;
+}
+
+.alt-scroll-rail {
+  display: none;
+  position: absolute;
+  top: 4px;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  z-index: 12;
+  flex-direction: column;
+  align-items: stretch;
+  background: rgba(255, 255, 255, 0.04);
+  user-select: none;
+  cursor: default;
+}
+
+.terminal-host.on-alt-screen .alt-scroll-rail {
+  display: flex;
+}
+
+.alt-scroll-arrow {
+  flex: 0 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+}
+
+.alt-scroll-arrow:hover {
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.alt-scroll-grip {
+  flex: 0 0 48px;
+  margin: auto 3px;
+  border-radius: 4px;
+  background: rgba(121, 121, 121, 0.4);
+  cursor: ns-resize;
+}
+
+.alt-scroll-grip:hover,
+.alt-scroll-rail.dragging .alt-scroll-grip {
+  background: rgba(160, 160, 160, 0.6);
+}
+
 .empty-hint {
   display: flex;
   align-items: center;
