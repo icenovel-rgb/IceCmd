@@ -20,6 +20,15 @@
   ✅ 릴리스 v0.6.15 공개, `IceCmd-Setup-x64.exe` 2,372,632B, 노트 교체, `releases/latest` = v0.6.15.
   ⏳ **맥 dmg 와 사이트 카드는 아직** — `make-latest-json.py` 는 dmg 가 없으면 멈추므로 카드는 0.6.14(win·mac)로 둔다.
   맥에서 `mac-release.sh` → dmg 업로드 → 카드 갱신.
+- **맥 dmg·사이트 카드 (2026-12-01 13시 반, 맥에서).** ✅ `scripts/mac-release.sh` → `IceCmd_0.6.15_universal.dmg` ·
+  `IceCmd-universal.dmg` 5,904,640B 를 v0.6.15 에 올렸다. 앱·dmg 모두 `Notarized Developer ID`, x86_64+arm64.
+  ✅ 릴리스 노트의 「dmg 는 따로 올라갑니다」 줄을 「함께 올립니다」로 고쳤다.
+  ✅ 사이트 카드: `home.py site-deploy` 로 `latest.json` win·mac 모두 0.6.15, 서버 백업 `_trash/2026-12-01/`.
+  ⚠ **윈도우 MYBOX 원본(`D:\…\web\public\download\icecmd\latest.json`)은 여전히 옛 값이다** —
+  `python scripts/make-latest-json.py --write` 로 맞출 것(안 하면 다음 `deploy.py push` 가 카드를 되돌린다).
+  못 한 것: 새 맥 앱을 띄워 스크롤 레일을 눈으로 보지 않았다. 맥 하네스도 돌리지 않았다.
+  이 맥은 `github.com`(20.200.245.247)만 443·22 가 막혀 git 이 시간 초과됐다(api·codeload 는 정상) —
+  `git -c http.curloptResolve=github.com:443:20.27.177.113 pull|push` 로 돌았다.
   ✅ MYBOX 원본 `latest.json` 을 서버와 같은 0.6.14 로 맞췄다(0.6.14 맥 세션이 남긴 할 일).
   ✅ 보관: `N:\개인\Synchro\2. Works\Personal\IceCmd` 에 0.6.14·0.6.15 설치 파일, 소스 미러, `IceCmd.bundle`.
   ⚠ 그 드라이브는 **점으로 시작하는 이름을 거부한다** — `archive-to-mybox.py` 의 소스 미러가 `.env.mac.example` 에서
